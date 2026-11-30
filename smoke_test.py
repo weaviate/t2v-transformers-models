@@ -147,16 +147,15 @@ class SmokeTest(unittest.TestCase):
         threads = []
         for _ in range(10):
             t = threading.Thread(
-                target=self._test_vectorizing_sentences(
-                    task_type=random.choice(["query", "passage"])
-                )
+                target=self._test_vectorizing_sentences,
+                kwargs={"task_type": random.choice(["query", "passage"])},
             )
             threads.append(t)
             t.start()
         for t in threads:
             t.join()
         end = time.time()
-        print(f"test_vectorizing_sentences_parallel took: {end - start}s")
+        print(f"test_vectorizing_sentences_with_task_type_parallel took: {end - start}s")
 
     def test_vectorizing_with_task_type(self):
         self._try_to_vectorize(
