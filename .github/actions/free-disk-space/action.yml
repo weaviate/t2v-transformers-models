@@ -1,0 +1,39 @@
+name: 'Free Disk Space'
+description: 'Removes preinstalled SDKs and tools that the runner image ships but these jobs never use'
+
+runs:
+  using: composite
+  steps:
+    - uses: insightsengineering/disk-space-reclaimer@v1
+      with:
+        android: true
+        dotnet: true
+        # Only removes /opt/ghc, which the current Ubuntu runner images don't have; GHCup is removed below.
+        haskell: false
+        large-packages: false
+        docker-images: false
+        swap-storage: false
+        tools-cache: false
+    # The jobs only need git, Docker and the cached Python, so delete other unused
+    # toolchains directly instead of the slow apt-based large-packages option.
+    - name: Remove unused toolchains
+      shell: bash
+      run: |
+        tools_dir="${AGENT_TOOLSDIRECTORY:-/opt/hostedtoolcache}"
+        sudo rm -rf \
+          /usr/local/.ghcup \
+          /usr/share/swift \
+          /usr/lib/jvm \
+          "$tools_dir"/{CodeQL,PyPy,go,node,Ruby} \
+          /opt/microsoft \
+          /usr/local/share/powershell \
+          /opt/az \
+          /opt/google-cloud-sdk \
+          /usr/lib/google-cloud-sdk \
+          /opt/google/chrome \
+          /usr/local/share/chromium \
+          "$HOME"/.rustup \
+          "$HOME"/.cargo \
+          /home/linuxbrew \
+          /usr/local/share/vcpkg
+        df -h /
