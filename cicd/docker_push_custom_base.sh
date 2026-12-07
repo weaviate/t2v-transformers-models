@@ -16,9 +16,6 @@ function main() {
 
 function init() {
   git_hash="$(git rev-parse HEAD | head -c 7)"
-
-  docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
-  docker buildx create --use
 }
 
 function push_tag() {
