@@ -4,8 +4,6 @@ set -eou pipefail
 
 remote_repo=${REMOTE_REPO?Variable REMOTE_REPO is required}
 model_name=${MODEL_NAME?Variable MODEL_NAME is required}
-docker_username=${DOCKER_USERNAME?Variable DOCKER_USERNAME is required}
-docker_password=${DOCKER_PASSWORD?Variable DOCKER_PASSWORD is required}
 onnx_runtime=${ONNX_RUNTIME?Variable ONNX_RUNTIME is required}
 trust_remote_code=${TRUST_REMOTE_CODE:-false}
 use_sentence_transformers_vectorizer=${USE_SENTENCE_TRANSFORMERS_VECTORIZER:-false}
@@ -35,7 +33,6 @@ function init() {
 
   docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
   docker buildx create --use
-  echo "$docker_password" | docker login -u "$docker_username" --password-stdin
 }
 
 function push_tag() {
