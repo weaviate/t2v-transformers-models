@@ -205,6 +205,7 @@ jobs:
       USE_HF_AUTH_TOKEN: ${{matrix.use_hf_auth_token}}
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/free-disk-space
       - uses: actions/setup-python@v4
         with:
           python-version: "3.11"
@@ -250,6 +251,7 @@ jobs:
       REMOTE_REPO: semitechnologies/transformers-inference
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/free-disk-space
       - uses: actions/setup-python@v4
         with:
           python-version: "3.11"
