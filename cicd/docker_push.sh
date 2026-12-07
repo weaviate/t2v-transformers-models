@@ -30,9 +30,6 @@ function init() {
     # can't use in the docker tag
     model_name="$MODEL_TAG_NAME"
   fi
-
-  docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
-  docker buildx create --use
 }
 
 function push_tag() {

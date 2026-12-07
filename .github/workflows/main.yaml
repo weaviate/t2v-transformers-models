@@ -240,6 +240,16 @@ jobs:
           namespace: semitechnologies
           connection-id: ${{ secrets.DOCKERHUB_OIDC_PUSH_CONNECTIONID }}
           expire-in: "21600"  # multi-arch builds under QEMU can run for hours before the push
+      - name: Set up QEMU
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      # Set up only before Deploy: once buildx's container builder is the default,
+      # plain `docker build` no longer loads images into the local store for the tests.
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Deploy
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
         env:
@@ -284,6 +294,16 @@ jobs:
           namespace: semitechnologies
           connection-id: ${{ secrets.DOCKERHUB_OIDC_PUSH_CONNECTIONID }}
           expire-in: "21600"  # multi-arch builds under QEMU can run for hours before the push
+      - name: Set up QEMU
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      # Set up only before Deploy: once buildx's container builder is the default,
+      # plain `docker build` no longer loads images into the local store for the tests.
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Deploy
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
         run: |
