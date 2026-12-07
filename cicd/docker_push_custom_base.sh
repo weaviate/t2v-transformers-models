@@ -4,8 +4,6 @@ set -eou pipefail
 
 git_hash=
 remote_repo=${REMOTE_REPO?Variable REMOTE_REPO is required}
-docker_username=${DOCKER_USERNAME?Variable DOCKER_USERNAME is required}
-docker_password=${DOCKER_PASSWORD?Variable DOCKER_PASSWORD is required}
 git_tag=$GITHUB_REF_NAME
 
 function main() {
@@ -21,8 +19,6 @@ function init() {
 
   docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
   docker buildx create --use
-
-  echo "$docker_password" | docker login -u "$docker_username" --password-stdin
 }
 
 function push_tag() {

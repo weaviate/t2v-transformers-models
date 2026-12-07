@@ -29,6 +29,9 @@ jobs:
   build-image:
     name: Build image
     runs-on: ubicloud-standard-16
+    permissions:
+      contents: read
+      id-token: write  # Docker Hub OIDC login
     strategy:
       matrix:
         include:
@@ -212,10 +215,11 @@ jobs:
           cache: 'pip' # caching pip dependencies
       - name: Login to Docker Hub
         if: ${{ !github.event.pull_request.head.repo.fork }}  # no PRs from fork
-        uses: docker/login-action@v2
+        uses: ./.github/actions/docker-login-oidc
         with:
-          username: ${{secrets.DOCKER_USERNAME}}
-          password: ${{secrets.DOCKER_PASSWORD}}
+          namespace: semitechnologies
+          connection-id: ${{ secrets.DOCKERHUB_OIDC_PULL_CONNECTIONID }}
+          expire-in: "21600"  # build and tests pull images until the job ends, up to GitHub's 6 h job limit
       - name: Build and test
         env:
           HF_TOKEN: ${{secrets.HF_TOKEN}}
@@ -229,11 +233,16 @@ jobs:
           if [ "$USE_HF_AUTH_TOKEN" = true ]; then
             rm -f token.txt
           fi
+      - name: Login to Docker Hub for push
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+        uses: ./.github/actions/docker-login-oidc
+        with:
+          namespace: semitechnologies
+          connection-id: ${{ secrets.DOCKERHUB_OIDC_PUSH_CONNECTIONID }}
+          expire-in: "21600"  # multi-arch builds under QEMU can run for hours before the push
       - name: Deploy
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
         env:
-          DOCKER_USERNAME: ${{secrets.DOCKER_USERNAME}}
-          DOCKER_PASSWORD: ${{secrets.DOCKER_PASSWORD}}
           HF_TOKEN: ${{secrets.HF_TOKEN}}
         run: |
           if [ "$USE_HF_AUTH_TOKEN" = true ]; then
@@ -246,6 +255,9 @@ jobs:
   build-custom-image:
     name: Build custom image
     runs-on: ubicloud-standard-8
+    permissions:
+      contents: read
+      id-token: write  # Docker Hub OIDC login
     env:
       LOCAL_REPO: transformers-inference
       REMOTE_REPO: semitechnologies/transformers-inference
@@ -257,20 +269,22 @@ jobs:
           python-version: "3.11"
       - name: Login to Docker Hub
         if: ${{ !github.event.pull_request.head.repo.fork }}  # no PRs from fork
-        uses: docker/login-action@v2
+        uses: ./.github/actions/docker-login-oidc
         with:
-          username: ${{secrets.DOCKER_USERNAME}}
-          password: ${{secrets.DOCKER_PASSWORD}}
+          namespace: semitechnologies
+          connection-id: ${{ secrets.DOCKERHUB_OIDC_PULL_CONNECTIONID }}
+          expire-in: "21600"  # build and tests pull images until the job ends, up to GitHub's 6 h job limit
       - name: Build custom image
-        env:
-          DOCKER_USERNAME: ${{secrets.DOCKER_USERNAME}}
-          DOCKER_PASSWORD: ${{secrets.DOCKER_PASSWORD}}
         run: |
           cicd/build_custom_base.sh
+      - name: Login to Docker Hub for push
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+        uses: ./.github/actions/docker-login-oidc
+        with:
+          namespace: semitechnologies
+          connection-id: ${{ secrets.DOCKERHUB_OIDC_PUSH_CONNECTIONID }}
+          expire-in: "21600"  # multi-arch builds under QEMU can run for hours before the push
       - name: Deploy
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
-        env:
-          DOCKER_USERNAME: ${{secrets.DOCKER_USERNAME}}
-          DOCKER_PASSWORD: ${{secrets.DOCKER_PASSWORD}}
         run: |
           cicd/docker_push_custom_base.sh
